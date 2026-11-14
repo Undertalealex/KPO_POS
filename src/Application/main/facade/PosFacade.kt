@@ -1,8 +1,13 @@
 package pos.application.facade
 
+import pos.application.UnsupportedFormatException
 import pos.application.criteria.CriteriaService
+import pos.application.exporting.ExportService
+import pos.application.exporting.ExportSummary
 import pos.application.grading.GradeCommand
 import pos.application.grading.GradingService
+import pos.application.importing.ImportReport
+import pos.application.importing.StatementImporter
 import pos.application.outcome.OutcomeService
 import pos.application.student.StudentService
 import pos.application.view.CriterionView
@@ -15,13 +20,20 @@ import pos.domain.grading.Grade
 import pos.domain.student.StudentId
 import java.time.LocalDate
 
-// фасад: единая точка входа в сценарии студентов, критериев, оценок и итогов
+// фасад (структурный паттерн GoF): единая точка входа во все сценарии
+// консоль или любой другой интерфейс общается только с этим классом,
+// передавая простые строки и числа и получая неизменяемые представления
+// за фасадом стоят пять служб, два импортёра, несколько экспортёров, фабрика и доменная служба,
+// и интерфейсу не нужно знать ни об одной из них
 class PosFacade(
     private val students: StudentService,
     private val criteria: CriteriaService,
     private val grading: GradingService,
     private val outcomes: OutcomeService,
+    private val exporting: ExportService,
+    importers: List<StatementImporter>,
 ) {
+    private val importers = importers.associateBy { it.format.lowercase() }
 
     // студенты
 
@@ -98,6 +110,25 @@ class PosFacade(
 
     fun outcomes(): List<OutcomeView> {
         return outcomes.outcomes().map { Views.of(it.outcome, it.student) }
+    }
+
+    // импорт и экспорт
+
+    fun importFormats(): Set<String> {
+        return importers.keys
+    }
+
+    fun importStatement(format: String, location: String): ImportReport {
+        val importer = importers[format.lowercase()] ?: throw UnsupportedFormatException(format, importers.keys)
+        return importer.importFrom(location)
+    }
+
+    fun exportFormats(): Set<String> {
+        return exporting.formats
+    }
+
+    fun exportOutcomes(format: String, location: String): ExportSummary {
+        return exporting.export(format, location)
     }
 
     // вспомогательные методы
