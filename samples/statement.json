@@ -1,0 +1,11 @@
+{
+  "grades": [
+    { "student": "Carol White", "criterion": "Экзамен", "score": 91, "date": "2026-11-20", "comment": "Отличная работа" },
+    { "student": "Bob Smith", "criterion": "Экзамен", "score": 64.5, "date": "2026-11-20" },
+    { "student": "Dan Brown", "criterion": "Домашняя работа", "score": 7, "date": "2026-11-18" },
+    { "student": "Dan Brown", "criterion": "Контрольная работа", "score": 14 },
+    { "student": "Dan Brown", "criterion": "Экзамен", "score": 150, "comment": "Выше предела, будет отклонено" },
+    { "student": "Alice Johnson", "criterion": "Посещаемость", "score": 5, "comment": "Неизвестный критерий, будет отклонено" },
+    { "student": "Bob Smith", "criterion": "Домашняя работа", "score": 7.5, "comment": "Работа сдана повторно, оценка изменена" }
+  ]
+}
